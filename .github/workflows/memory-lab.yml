@@ -1,0 +1,27 @@
+name: C memory regression lab
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y valgrind
+      - run: cc -O0 -g -Wall -Wextra -Werror labs/memory.c -o memory-lab
+      - run: |
+          set +e
+          valgrind --leak-check=full --errors-for-leak-kinds=definite --error-exitcode=42 ./memory-lab > leak.log 2>&1
+          code=$?
+          set -e
+          cat leak.log
+          test "$code" -eq 42
+          grep -Eq 'definitely lost: [1-9]' leak.log
+          valgrind --leak-check=full --errors-for-leak-kinds=definite --error-exitcode=42 ./memory-lab --fixed > fixed.log 2>&1
+          cat fixed.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: memory-lab-evidence
+          path: "*.log"
