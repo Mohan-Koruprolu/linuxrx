@@ -1,5 +1,7 @@
 # LinuxRx
 
+**[Engineering handbook: beginner to expert, architecture diagrams, runbooks and interview guide](docs/engineering-handbook.md)**
+
 Linux diagnostics for incident triage: collect memory, pressure, swap, CPU, disk and network evidence, then report conservative hypotheses. AI-assisted engineering lab, not a production monitoring agent.
 
 ## Quick start (Linux, Python 3.10+)
