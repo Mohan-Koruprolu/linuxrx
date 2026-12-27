@@ -22,7 +22,7 @@ The unified CLI samples cumulative kernel counters over a monotonic interval, co
 
 ## Failure and recovery
 
-See [memory experiment](docs/experiments.md). The [Valgrind CI run](https://github.com/Mohan-Koruprolu/linuxrx/actions/runs/52085007683) passed, detecting the deliberate leak and checking the corrected program. The [eBPF workflow](https://github.com/Mohan-Koruprolu/linuxrx/actions/workflows/ebpf.yml) requires kernel tracing privileges and must be evaluated by its actual run conclusion.
+See [memory experiment](docs/experiments.md). The [Valgrind CI run](https://github.com/Mohan-Koruprolu/linuxrx/actions/runs/52085007683) passed, detecting the deliberate leak and checking the corrected program. The [eBPF scheduler trace](https://github.com/Mohan-Koruprolu/linuxrx/actions/runs/52087616163) passed on a hosted Linux runner. The [installable CLI smoke test](https://github.com/Mohan-Koruprolu/linuxrx/actions/runs/52087813811) also passed; install in a virtual environment with `python3 -m pip install .`, then run `linuxrx --seconds 2`.
 
 ## Limitations
 
