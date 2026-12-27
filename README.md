@@ -1,28 +1,31 @@
 # LinuxRx
 
-Read-only Linux system diagnostics and bounded fault-reproduction experiments. AI-assisted engineering portfolio; not a production monitoring agent.
+Linux diagnostics for incident triage: collect memory, pressure, swap, CPU, disk and network evidence, then report conservative hypotheses. AI-assisted engineering lab, not a production monitoring agent.
 
-## Run on Linux
+## Quick start (Linux, Python 3.10+)
 
 ```sh
-python3 linuxrx.py
-python3 sampling.py --seconds 2
-python3 system_sample.py --seconds 2
+python3 diagnose.py --seconds 2
 python3 -m unittest discover -v
 ```
 
-The first command captures memory and pressure-stall information; the second measures swap and major-fault counter deltas; the third measures CPU time shares and per-device disk/network counter rates. Disk sectors are reported as sectors rather than bytes. These signals indicate symptoms, not proven causes.
+The unified CLI samples cumulative kernel counters over a monotonic interval, correlates memory availability with paging activity, and flags I/O wait and interface errors. Reports include raw evidence, next diagnostic steps, and limitations. Missing/reset counters are not interpreted as zero. Low free memory alone is not treated as a fault.
 
-## Failure lab
+| Component | Evidence |
+|---|---|
+| linuxrx.py | /proc/meminfo and PSI snapshot |
+| sampling.py | Swap, major faults and OOM counter deltas |
+| system_sample.py | CPU time shares, block and network counters |
+| diagnose.py | Unified JSON report and conservative findings |
+| labs/memory.c | Bounded allocation defect and corrected implementation |
+| labs/scheduler.bt | Optional 10-second scheduler trace |
 
-```sh
-cc -O0 -g -Wall -Wextra labs/memory.c -o /tmp/linuxrx-memory
-valgrind --leak-check=full /tmp/linuxrx-memory
-valgrind --leak-check=full /tmp/linuxrx-memory --fixed
-```
+## Failure and recovery
 
-The C lab intentionally leaks at most 40 MiB and contrasts that with explicit release. The optional scheduler experiment is `sudo bpftrace labs/scheduler.bt` on a disposable, supported Linux host with tracing access. It counts scheduler events, not CPU utilization or per-process latency. Review task names before sharing evidence.
+See [memory experiment](docs/experiments.md). The [Valgrind CI run](https://github.com/Mohan-Koruprolu/linuxrx/actions/runs/52085007683) passed, detecting the deliberate leak and checking the corrected program. The [eBPF workflow](https://github.com/Mohan-Koruprolu/linuxrx/actions/workflows/ebpf.yml) requires kernel tracing privileges and must be evaluated by its actual run conclusion.
 
-## Verification and limitations
+## Limitations
 
-[CI and evidence](https://github.com/Mohan-Koruprolu/linuxrx/actions): Python unit/integration tests and the separate Valgrind workflow. New workflows may still be running. eBPF execution and overhead measurements remain unverified. No production readiness claim.
+Host-level counters are not proof of root cause; container limits, device topology and workload characteristics matter. Thresholds are heuristic. Live eBPF portability and overhead are not established. Run deliberate faults only in disposable environments.
+
+[All verification runs](https://github.com/Mohan-Koruprolu/linuxrx/actions)
