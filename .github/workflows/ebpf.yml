@@ -1,0 +1,27 @@
+name: eBPF scheduler lab
+on:
+  push:
+    paths:
+      - 'labs/scheduler.bt'
+      - '.github/workflows/ebpf.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y bpftrace
+      - run: |
+          uname -r
+          bpftrace --version
+          sudo timeout 25s bpftrace labs/scheduler.bt > trace.log 2>&1
+          cat trace.log
+          grep -Eq '@\[.*\]: [1-9][0-9]*' trace.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scheduler-trace
+          path: trace.log
