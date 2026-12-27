@@ -1,0 +1,11 @@
+// Optional bpftrace lab; requires supported Linux kernel and elevated tracing access.
+// Count scheduler switches by outgoing task name for ten seconds.
+// Task names may identify workloads; review output before publishing.
+tracepoint:sched:sched_switch
+{
+    @[args->prev_comm] = count();
+}
+interval:s:10
+{
+    exit();
+}
